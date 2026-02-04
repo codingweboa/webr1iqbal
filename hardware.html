@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>HARDWARE INFECTION</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#00ff00;font-family:monospace;overflow:hidden}
+.center{display:flex;justify-content:center;align-items:center;height:100%}
+button{font-size:24px;padding:16px 36px;background:#b00000;color:#fff;border:0;border-radius:8px;cursor:pointer}
+
+#virus,#prank{display:none;width:100%;height:100%}
+#virus{padding:20px;animation:glitch .12s infinite}
+@keyframes glitch{0%{transform:translate(0)}25%{transform:translate(-3px,3px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-3px,-3px)}100%{transform:translate(0)}}
+.box{max-width:720px;animation:shake .5s infinite, float 3s ease-in-out infinite}
+@keyframes shake{0%{transform:translateX(0)}50%{transform:translateX(6px)}100%{transform:translateX(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.warning{color:#ff2a2a;font-size:30px;margin-bottom:10px}
+.scan{margin:6px 0;font-size:18px}
+.alert{margin:10px 0;color:#ff2a2a;font-weight:bold;font-size:20px;text-shadow:0 0 8px #300}
+
+/* progress */
+.progress-bar{width:100%;height:22px;border:1px solid #00ff00;margin-top:10px}
+.progress{height:100%;width:0%;background:#00ff00}
+
+/* code input */
+.code-box{margin-top:12px}
+.code-box input{width:220px;padding:8px;font-size:18px;background:#000;color:#0f0;border:1px solid #0f0}
+.code-box button{margin-left:8px;padding:8px 14px;font-size:16px;background:#0f0;color:#000}
+.err{color:#ff2a2a;margin-top:6px;display:none}
+
+/* blood drip */
+.blood{position:absolute;top:-140px;width:8px;height:140px;background:#7a0000;opacity:.85;animation:drip 3.5s linear infinite}
+@keyframes drip{to{top:110%}}
+
+#prank{display:none;width:100%;height:100%;background:radial-gradient(circle,#8b0000,#1a0000);
+color:#fff;justify-content:center;align-items:center;text-align:center;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.prank-text{font-size:52px;font-weight:900;text-shadow:0 0 18px #000}
+.small{margin-top:18px;font-size:20px}
+</style>
+</head>
+<body>
+
+<div class="center" id="start">
+  <button onclick="start()">PENCET SAYA</button>
+</div>
+
+<div id="virus">
+  <div class="box">
+    <div class="warning">⚠ HARDWARE VIRUS DETECTED ⚠</div>
+    <div class="scan" id="typeText"></div>
+    <div class="scan">Scanning CPU...</div>
+    <div class="scan">Scanning GPU...</div>
+    <div class="scan">Scanning RAM...</div>
+    <div class="alert">
+      ⏱️ 1 MENIT LAGI VIRUS TERPASANG — SEGERA MINTA TOLONG KEPADA <b>@iqbal</b>
+    </div>
+
+    <div class="scan">Progress: <span id="pct">0</span>%</div>
+    <div class="progress-bar"><div class="progress" id="bar"></div></div>
+
+    <div class="code-box">
+      <div class="scan">Masukkan Kode Penghapusan:</div>
+      <input type="text" id="code" placeholder="ENTER CODE">
+      <button onclick="checkCode()">SUBMIT</button>
+      <div class="err" id="err">❌ KODE SALAH! AKSES DITOLAK</div>
+    </div>
+  </div>
+</div>
+
+<div id="prank" class="center">
+  <div>
+    <div class="prank-text">INI HANYA PRANK 😈</div>
+    <div class="prank-text">JANGAN NANGIS 😂</div>
+    <div class="small">Device aman 100%</div>
+  </div>
+</div>
+
+<script>
+let ctx,bgOsc,bgGain,timer;
+const typeStr="MENGAKSES HARDWARE @defino ...";
+
+function start(){
+  document.documentElement.requestFullscreen?.();
+  screen.orientation?.lock?.("portrait").catch(()=>{});
+
+  document.getElementById('start').style.display='none';
+  document.getElementById('virus').style.display='block';
+
+  // blood
+  for(let i=0;i<24;i++){
+    const b=document.createElement('div');
+    b.className='blood';
+    b.style.left=Math.random()*100+'vw';
+    b.style.animationDelay=Math.random()*3+'s';
+    document.body.appendChild(b);
+  }
+
+  // Audio
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  bgOsc=ctx.createOscillator();
+  bgGain=ctx.createGain();
+  bgOsc.type='sawtooth';
+  bgOsc.frequency.value=85;
+  bgGain.gain.value=0.2;
+  bgOsc.connect(bgGain).connect(ctx.destination);
+  bgOsc.start();
+
+  // TYPING EFFECT
+  let idx=0;
+  const el=document.getElementById('typeText');
+  const typing=setInterval(()=>{
+    if(idx<typeStr.length){el.textContent+=typeStr[idx];idx++;} 
+    else clearInterval(typing);
+  },60);
+
+  // Progress 60s
+  let p=0;
+  const bar=document.getElementById('bar');
+  const pct=document.getElementById('pct');
+  timer=setInterval(()=>{
+    p++;
+    bar.style.width=p+'%';
+    pct.textContent=p;
+    navigator.vibrate?.(30); // geter
+
+    if(p>=100){
+      clearInterval(timer);
+      bgOsc.stop();
+      laugh3x(ctx);
+      showPrank();
+    }
+  },600);
+}
+
+function checkCode(){
+  const e=document.getElementById('err');
+  e.style.display='block';
+  if(ctx){
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.type='square';
+    o.frequency.value=120;
+    g.gain.value=0.25;
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    setTimeout(()=>o.stop(),300);
+  }
+  navigator.vibrate?.([100,50,100]);
+}
+
+function laugh3x(ctx){
+  let count=0;
+  const interval=setInterval(()=>{
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.type='square';
+    o.frequency.setValueAtTime(260,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(70,ctx.currentTime+1.2);
+    g.gain.value=0.35;
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    setTimeout(()=>o.stop(),1500);
+    count++;
+    if(count>=3) clearInterval(interval);
+  },1600);
+}
+
+function showPrank(){
+  document.getElementById('virus').style.display='none';
+  document.getElementById('prank').style.display='flex';
+}
+</script>
+
+</body>
+</html>
